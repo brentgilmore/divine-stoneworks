@@ -265,15 +265,21 @@
 
 <!-- Attribution banner — dismissible per session, returns on every page refresh -->
 <div id="attribution-banner" class="shrink-0 border-b relative" style="background: var(--sidebar); border-color: var(--rule); position: relative; z-index: 3;">
-  <a href="https://www.different-inc.com/" target="_blank" rel="noopener noreferrer"
-     class="flex items-center justify-center gap-3 px-12 py-1.5 text-[12.5px] hover:bg-[var(--hover)] transition-colors"
-     style="color: var(--ink-muted);">
-    <span>Made by <span style="color: var(--ink-2); font-weight: 500;">Brent Gilmore @ Different</span> — Book a call with me</span>
-    <span class="inline-flex items-center gap-1 px-3 py-0.5 rounded-full" style="background: var(--surface); border: 1px solid var(--rule); color: var(--ink); font-weight: 500;">
+  <div class="flex items-center justify-center gap-3 px-12 py-1.5 text-[12.5px]" style="color: var(--ink-muted);">
+    <span>
+      Made by
+      <a href="https://www.brentgilmore.com/" target="_blank" rel="noopener noreferrer" class="hover:underline" style="color: var(--ink-2); font-weight: 500;">Brent Gilmore</a>
+      @
+      <a href="https://www.different-inc.com/" target="_blank" rel="noopener noreferrer" class="hover:underline" style="color: var(--ink-2); font-weight: 500;">Different</a>
+      — Book a call with me
+    </span>
+    <a href="https://www.different-inc.com/" target="_blank" rel="noopener noreferrer"
+       class="pressable inline-flex items-center gap-1 px-3 py-0.5 rounded-full"
+       style="background: var(--surface); border: 1px solid var(--rule); color: var(--ink); font-weight: 500;">
       Book a call
       <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
-    </span>
-  </a>
+    </a>
+  </div>
   <button onclick="document.getElementById('attribution-banner').remove()" aria-label="Dismiss"
           class="absolute top-1/2 -translate-y-1/2 right-3 p-1 rounded-full hover:bg-[var(--hover)] transition-colors"
           style="color: var(--ink-muted);">
