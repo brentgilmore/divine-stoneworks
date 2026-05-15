@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Your Divine Stoneworks Proposal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root {
+    --bg: #F7F5EE;
+    --sidebar: #F1EEE5;
+    --surface: #FDFCF8;
+    --hover: #ECE8DC;
+    --ink: #1A1714;
+    --ink-2: #403A32;
+    --ink-muted: #787065;
+    --rule: #E3DECD;
+    --green: #161616;
+    --green-deep: #000000;
+    --stripe: #635BFF;
+    --stripe-deep: #4F46E5;
+  }
+  * { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+  html, body { background: var(--bg); color: var(--ink); font-family: 'Inter', ui-sans-serif, system-ui, sans-serif; font-size: 16px; }
+  .serif { font-family: 'Fraunces', 'Times New Roman', serif; font-optical-sizing: auto; }
+  .mono  { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.40  0 0 0 0 0.34  0 0 0 0 0.22  0 0 0 0.05 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+    mix-blend-mode: multiply; opacity: 0.18; z-index: 1;
+  }
+
+  .pressable { transition: transform 0.1s ease, box-shadow 0.15s ease, opacity 0.15s ease; }
+  .pressable:hover { opacity: 0.94; box-shadow: 0 6px 20px rgba(99, 91, 255, 0.25); }
+  .pressable:active { transform: translateY(1px); }
+</style>
+</head>
+<body class="min-h-screen">
+
+<!-- 30-day countdown bar — subtle cream, matching the attribution banner aesthetic -->
+<div id="countdown-bar" class="sticky top-0 z-10 border-b" style="background: var(--sidebar); border-color: var(--rule);">
+  <div class="max-w-[920px] mx-auto px-6 py-2 flex items-center justify-center gap-3 flex-wrap text-[12.5px]" style="color: var(--ink-muted);">
+    <span>Proposal valid for <span style="color: var(--ink-2); font-weight: 500;">30 days</span></span>
+    <span style="color: var(--rule);">·</span>
+    <span class="mono" style="color: var(--ink-2);">
+      <span id="cd-days">—</span>d
+      <span style="color: var(--ink-muted); opacity:.6;">:</span>
+      <span id="cd-hours">—</span>h
+      <span style="color: var(--ink-muted); opacity:.6;">:</span>
+      <span id="cd-mins">—</span>m
+      <span style="color: var(--ink-muted); opacity:.6;">:</span>
+      <span id="cd-secs">—</span>s
+    </span>
+  </div>
+</div>
+
+<main class="relative z-2 max-w-[920px] mx-auto px-6 py-10" style="position: relative; z-index: 2;">
+
+  <!-- Accept / Buy now — placed above the letterhead, restrained styling to match the editorial feel -->
+  <section class="rounded-[16px] border px-5 py-4 mb-10 flex flex-col md:flex-row md:items-center md:justify-between gap-4" style="border-color: var(--rule); background: var(--surface);">
+    <div class="min-w-0">
+      <div class="serif text-[18px] font-medium leading-tight">Ready to move forward?</div>
+      <div class="text-[12.5px] mt-1" style="color: var(--ink-muted);">50% deposit at acceptance · balance on install · financing available</div>
+    </div>
+    <div class="flex flex-col items-stretch md:items-end gap-1.5 shrink-0">
+      <button onclick="onBuyNow()" class="pressable text-[14px] font-medium px-5 py-2.5 rounded-full flex items-center justify-center gap-2" style="background: var(--ink); color: var(--bg);">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <span>Buy now · <span id="q-total-btn">—</span></span>
+      </button>
+      <span class="text-[11px] text-center md:text-right" style="color: var(--ink-muted);">Secure checkout · Powered by <span style="color: var(--ink-2); font-weight: 500;">Stripe</span></span>
+    </div>
+  </section>
+
+  <!-- Letterhead -->
+  <header class="flex items-start justify-between gap-4 pb-5 mb-8" style="border-bottom: 1.5px solid var(--ink);">
+    <div class="min-w-0">
+      <div class="serif text-[26px] font-medium leading-tight">Divine Stoneworks</div>
+      <div class="text-[13px] mt-1.5" style="color: var(--ink-muted);">Whitinsville, MA · (508) 861-3220 · divinestoneworks.com</div>
+    </div>
+    <div class="text-right shrink-0">
+      <div class="serif text-[36px] leading-none" style="letter-spacing: 3px;">QUOTE</div>
+      <div class="mono text-[12px] mt-2" style="color: var(--ink-2);">Q-2026-0515-001</div>
+    </div>
+  </header>
+
+  <!-- Customer + Job site blocks -->
+  <section class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-10">
+    <div>
+      <div class="text-[10.5px] font-semibold mb-1.5" style="color: var(--ink-muted); letter-spacing: 0.6px;">PREPARED FOR</div>
+      <div class="text-[17px] font-semibold">Bristol Kitchen Design</div>
+      <div class="text-[14px] mt-1" style="color: var(--ink-2);">Jess Bristol</div>
+      <div class="mono text-[12.5px] mt-1" style="color: var(--ink-muted);">jess@bristolkitchendesign.com · (508) 555-0166</div>
+    </div>
+    <div>
+      <div class="text-[10.5px] font-semibold mb-1.5" style="color: var(--ink-muted); letter-spacing: 0.6px;">JOB SITE</div>
+      <div class="text-[15px]">Maddox Residence — 18 Elm Street</div>
+      <div class="text-[14px] mt-1" style="color: var(--ink-2);">Hopkinton, MA 01748</div>
+      <div class="mono text-[12.5px] mt-1" style="color: var(--ink-muted);">Kitchen · White Granite · 3cm</div>
+    </div>
+  </section>
+
+  <!-- Kitchen Preview -->
+  <section class="mb-10">
+    <div class="flex items-center justify-between mb-3">
+      <div class="text-[10.5px] font-semibold" style="color: var(--ink-muted); letter-spacing: 0.6px;">KITCHEN PREVIEW · WHITE GRANITE</div>
+      <button onclick="alert('3D Preview — coming soon')" class="pressable inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11.5px] font-medium" style="background: var(--surface); border: 1px solid var(--rule); color: var(--ink-2);">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+        <span>Open in 3D</span>
+      </button>
+    </div>
+    <div class="rounded-[14px] overflow-hidden" style="border: 1px solid var(--rule); background: #FAF8F0;">
+      <svg viewBox="0 0 720 380" width="100%" height="auto" style="display:block;">
+        <defs>
+          <linearGradient id="slabGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#EFEAE0"/>
+            <stop offset="45%" stop-color="#C9C2B0" stop-opacity="0.45"/>
+            <stop offset="60%" stop-color="#EFEAE0"/>
+            <stop offset="100%" stop-color="#C9C2B0" stop-opacity="0.55"/>
+          </linearGradient>
+          <pattern id="slabVein" patternUnits="userSpaceOnUse" width="160" height="160">
+            <rect width="160" height="160" fill="url(#slabGrad)"/>
+            <path d="M0 100 Q 40 40 100 70 T 160 60" stroke="#C9C2B0" stroke-width="1" fill="none" opacity="0.5"/>
+            <path d="M0 20 Q 60 120 120 80" stroke="#C9C2B0" stroke-width="0.8" fill="none" opacity="0.35"/>
+            <path d="M40 0 Q 50 60 90 80" stroke="#C9C2B0" stroke-width="0.5" fill="none" opacity="0.3"/>
+          </pattern>
+        </defs>
+        <!-- Room outline -->
+        <rect x="12" y="12" width="696" height="356" rx="10" fill="#FAF8F0" stroke="#C9C2B0" stroke-width="0.6" opacity="0.6"/>
+        <!-- Perimeter L-shape (top + left) -->
+        <rect x="36" y="36" width="540" height="40" fill="url(#slabVein)" stroke="#C9C2B0" stroke-width="0.6"/>
+        <rect x="36" y="76" width="40" height="260" fill="url(#slabVein)" stroke="#C9C2B0" stroke-width="0.6"/>
+        <!-- Island -->
+        <rect x="180" y="170" width="380" height="120" fill="url(#slabVein)" stroke="#C9C2B0" stroke-width="0.6"/>
+        <!-- Sink cutout -->
+        <rect x="240" y="42" width="90" height="28" fill="#FFFFFF" stroke="#C9C2B0" stroke-width="0.6" opacity="0.85"/>
+        <text x="285" y="61" font-family="Inter, sans-serif" font-size="11" fill="#403A32">sink</text>
+        <!-- Cooktop cutout -->
+        <rect x="420" y="42" width="110" height="28" fill="#FFFFFF" stroke="#C9C2B0" stroke-width="0.6" opacity="0.85"/>
+        <text x="475" y="61" font-family="Inter, sans-serif" font-size="11" fill="#403A32">cooktop</text>
+        <!-- Labels -->
+        <text x="370" y="235" font-family="Inter, sans-serif" font-size="14" font-weight="500" fill="#1A1714" text-anchor="middle">Island · 38 sq ft</text>
+        <text x="370" y="345" font-family="Inter, sans-serif" font-size="12" fill="#787065" text-anchor="middle">3cm White Granite · eased edge · template + install included</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- Line items -->
+  <section class="mb-10">
+    <div class="text-[10.5px] font-semibold mb-3" style="color: var(--ink-muted); letter-spacing: 0.6px;">SCOPE OF WORK</div>
+    <table class="w-full text-[14px]">
+      <thead>
+        <tr style="border-bottom: 1px solid var(--ink);">
+          <th class="text-left pb-2 text-[10.5px] font-semibold uppercase" style="letter-spacing: 0.6px;">Item</th>
+          <th class="text-right pb-2 text-[10.5px] font-semibold uppercase whitespace-nowrap" style="letter-spacing: 0.6px;">Qty</th>
+          <th class="text-right pb-2 text-[10.5px] font-semibold uppercase whitespace-nowrap" style="letter-spacing: 0.6px;">Unit</th>
+          <th class="text-right pb-2 text-[10.5px] font-semibold uppercase whitespace-nowrap" style="letter-spacing: 0.6px;">Amount</th>
+        </tr>
+      </thead>
+      <tbody id="quote-lines"></tbody>
+    </table>
+  </section>
+
+  <!-- Totals -->
+  <section class="flex justify-end mb-10">
+    <div class="w-full md:w-[320px] text-[14px] space-y-2">
+      <div class="flex justify-between"><span style="color: var(--ink-muted);">Subtotal</span><span class="mono" id="q-sub">—</span></div>
+      <div class="flex justify-between"><span style="color: var(--ink-muted);">Designer tier</span><span class="mono" style="color: var(--green);">applied</span></div>
+      <div class="flex justify-between"><span style="color: var(--ink-muted);">MA tax 6.25%</span><span class="mono" id="q-tax">—</span></div>
+      <div class="flex justify-between pt-2 font-semibold text-[18px] serif" style="border-top: 1.5px solid var(--ink);">
+        <span>Total due</span><span class="mono" id="q-total">—</span>
+      </div>
+      <div class="text-[12px] mt-1" style="color: var(--ink-muted);">Templating booked Thursday AM upon acceptance · Install ~2 weeks after template.</div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="text-center text-[12px] mb-10" style="color: var(--ink-muted);">
+    Questions? Reply to this quote or call <a href="tel:+15088613220" style="color: var(--ink); text-decoration: underline;">(508) 861-3220</a>.<br>
+    Divine Stoneworks · Whitinsville, MA · <a href="https://divinestoneworks.com" target="_blank" rel="noopener" style="color: var(--ink); text-decoration: underline;">divinestoneworks.com</a>
+  </footer>
+
+</main>
+
+<script>
+  const LINES = [
+    { desc: '3cm White Granite — perimeter',  qty: 26, uom: 'sqft', unit: 78.00 },
+    { desc: '3cm White Granite — island',     qty: 38, uom: 'sqft', unit: 78.00 },
+    { desc: '2cm matching backsplash',        qty: 32, uom: 'sqft', unit: 38.00 },
+    { desc: 'Eased edge profile',             qty: 28, uom: 'lf',   unit: 14.00 },
+    { desc: 'Undermount sink cutout',         qty: 1,  uom: 'ea',   unit: 185.00 },
+    { desc: 'Cooktop cutout',                 qty: 1,  uom: 'ea',   unit: 145.00 },
+    { desc: 'Template + install',             qty: 1,  uom: 'ea',   unit: 1450.00 },
+  ];
+  const TAX = 0.0625;
+
+  const usd = n => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  function renderLines() {
+    const tbody = document.getElementById('quote-lines');
+    tbody.innerHTML = LINES.map(l => `
+      <tr style="border-bottom: 1px solid var(--rule);">
+        <td class="py-2.5">${l.desc}</td>
+        <td class="py-2.5 text-right mono whitespace-nowrap">${l.qty} <span style="color: var(--ink-muted);">${l.uom}</span></td>
+        <td class="py-2.5 text-right mono whitespace-nowrap">${usd(l.unit)}</td>
+        <td class="py-2.5 text-right mono whitespace-nowrap">${usd(l.qty * l.unit)}</td>
+      </tr>`).join('');
+    const sub = LINES.reduce((s, l) => s + l.qty * l.unit, 0);
+    const tax = sub * TAX;
+    const total = sub + tax;
+    document.getElementById('q-sub').textContent   = usd(sub);
+    document.getElementById('q-tax').textContent   = usd(tax);
+    document.getElementById('q-total').textContent = usd(total);
+    document.getElementById('q-total-inline').textContent = usd(total);
+    document.getElementById('q-total-btn').textContent    = usd(total);
+  }
+
+  // Expiration: 30 days from first load (persisted to sessionStorage so the demo countdown stays consistent across reloads in the same tab).
+  function expirationDate() {
+    let stored = sessionStorage.getItem('dsw-expires');
+    if (stored) {
+      const d = new Date(stored);
+      if (!isNaN(d.getTime()) && d.getTime() > Date.now()) return d;
+    }
+    const d = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+    sessionStorage.setItem('dsw-expires', d.toISOString());
+    return d;
+  }
+  const EXPIRES = expirationDate();
+
+  function tickCountdown() {
+    const ms = EXPIRES.getTime() - Date.now();
+    const clamp = Math.max(0, ms);
+    const days  = Math.floor(clamp / (24 * 60 * 60 * 1000));
+    const hours = Math.floor((clamp / (60 * 60 * 1000)) % 24);
+    const mins  = Math.floor((clamp / (60 * 1000)) % 60);
+    const secs  = Math.floor((clamp / 1000) % 60);
+    document.getElementById('cd-days').textContent  = String(days).padStart(2, '0');
+    document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
+    document.getElementById('cd-mins').textContent  = String(mins).padStart(2, '0');
+    document.getElementById('cd-secs').textContent  = String(secs).padStart(2, '0');
+  }
+
+  function onBuyNow() {
+    alert('Demo · in production this opens a Stripe Checkout session for the 50% deposit.');
+  }
+
+  renderLines();
+  tickCountdown();
+  setInterval(tickCountdown, 1000);
+</script>
+
+</body>
+</html>

@@ -261,9 +261,27 @@
   }
 </style>
 </head>
-<body class="h-screen overflow-hidden">
+<body class="h-screen overflow-hidden flex flex-col">
 
-<div id="app" class="flex h-full" style="position: relative; z-index: 2;">
+<!-- Attribution banner — dismissible per session, returns on every page refresh -->
+<div id="attribution-banner" class="shrink-0 border-b relative" style="background: var(--sidebar); border-color: var(--rule); position: relative; z-index: 3;">
+  <a href="https://www.different-inc.com/" target="_blank" rel="noopener noreferrer"
+     class="flex items-center justify-center gap-3 px-12 py-1.5 text-[12.5px] hover:bg-[var(--hover)] transition-colors"
+     style="color: var(--ink-muted);">
+    <span>Made by <span style="color: var(--ink-2); font-weight: 500;">Brent Gilmore @ Different</span> — Book a call with me</span>
+    <span class="inline-flex items-center gap-1 px-3 py-0.5 rounded-full" style="background: var(--surface); border: 1px solid var(--rule); color: var(--ink); font-weight: 500;">
+      Book a call
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+    </span>
+  </a>
+  <button onclick="document.getElementById('attribution-banner').remove()" aria-label="Dismiss"
+          class="absolute top-1/2 -translate-y-1/2 right-3 p-1 rounded-full hover:bg-[var(--hover)] transition-colors"
+          style="color: var(--ink-muted);">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+  </button>
+</div>
+
+<div id="app" class="flex flex-1 min-h-0" style="position: relative; z-index: 2;">
 
   <!-- MOBILE HAMBURGER -->
   <button id="mobile-hamburger" onclick="toggleSidebar()" class="pressable fixed top-3 left-3 z-50 w-10 h-10 rounded-full items-center justify-center" style="background: var(--surface); border: 1px solid var(--rule); color: var(--ink);" title="Menu">
@@ -276,11 +294,11 @@
   <!-- SIDEBAR -->
   <aside id="sidebar" class="w-[280px] shrink-0 border-r flex flex-col" style="background: var(--sidebar); border-color: var(--rule);">
     <div class="px-5 pt-6 pb-4">
-      <div class="flex items-center" title="Divine Stoneworks">
+      <button onclick="goHome()" class="pressable flex items-center text-left rounded-[6px] -mx-1 px-1 py-0.5 hover:opacity-80 transition-opacity" title="Back to home">
         <div class="serif text-[19px] leading-tight" style="font-weight: 500; letter-spacing: -0.01em;">
           Divine Stoneworks <span style="color: var(--ink-muted); font-weight: 400;">AI</span>
         </div>
-      </div>
+      </button>
     </div>
 
     <div class="px-4 pb-3">
@@ -962,49 +980,41 @@
           <div class="mt-5 text-[13px]" style="color: var(--ink-muted);">or <span style="color: var(--ink); text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px;">browse files</span></div>
         </div>
 
-        <!-- RESULT (hidden until file dropped) -->
+        <!-- RESULT (hidden until file dropped) — chat on the left, customer-facing proposal on the right -->
         <div id="blueprint-result" class="hidden">
-          <div class="grid grid-cols-1 md:grid-cols-[5fr_7fr] gap-6 mb-6">
-            <!-- Left: thumbnail + meta -->
-            <div>
-              <div class="rounded-[14px] border overflow-hidden" style="border-color: var(--rule); background: var(--surface);">
-                <div id="blueprint-thumb" class="aspect-[4/3] flex items-center justify-center" style="background: linear-gradient(135deg, #1A1714 0%, #2A2522 100%); color: var(--bg);">
-                  <div class="text-center px-6">
-                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="opacity: 0.6;"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/></svg>
-                    <div id="blueprint-filename" class="mono text-[12.5px] mt-3 opacity-70 truncate"></div>
-                  </div>
-                </div>
-                <div class="px-4 py-3 text-[13px] flex items-center justify-between" style="border-top: 1px solid var(--rule); color: var(--ink-muted);">
-                  <span id="blueprint-pageinfo">Page 1 of 1</span>
-                  <span>Detected: <strong style="color: var(--ink); font-weight: 600;">kitchen</strong></span>
-                </div>
-              </div>
+          <!-- Share link at the top — full-width customer link with copy action -->
+          <div class="rounded-[12px] border px-4 py-3 mb-5 flex items-center gap-3 flex-wrap" style="border-color: var(--rule); background: var(--surface);">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--ink-muted); flex-shrink: 0;"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            <span class="flex-1 min-w-[200px] mono text-[13px] truncate" style="color: var(--ink-2);" id="blueprint-share-url">divinestoneworks.com/q/Q-2026-0429-001</span>
+            <button onclick="copyBlueprintQuoteLink()" class="pressable btn-secondary text-[13px] font-medium px-4 py-1.5 rounded-full shrink-0">Copy quote link</button>
+            <button onclick="window.open('customer-preview.html', '_blank', 'noopener')" class="pressable btn-primary text-[13px] font-medium px-4 py-1.5 rounded-full shrink-0">Preview as customer</button>
+          </div>
 
-              <!-- Terminal -->
-              <div id="blueprint-terminal" class="rounded-[14px] overflow-hidden mt-4 border" style="border-color: var(--rule);">
-                <div class="flex items-center justify-between px-4 py-2.5 border-b" style="border-color: var(--rule); background: var(--surface);">
-                  <div class="flex items-center gap-2">
-                    <span id="bp-term-dot" class="w-2 h-2 rounded-full pulse-green" style="background: var(--green);"></span>
-                    <span class="text-[13px] font-medium">Blueprint reader</span>
-                  </div>
-                  <span id="bp-term-status" class="mono text-[12px]" style="color: var(--ink-muted);">running</span>
+          <div class="grid grid-cols-1 md:grid-cols-[5fr_7fr] gap-6 mb-6">
+            <!-- LEFT: chat conversation with inline widgets -->
+            <div class="flex flex-col">
+              <div class="text-[12px] font-semibold mb-3" style="color: var(--ink-muted); letter-spacing: 0.4px;">CONVERSATION</div>
+              <div id="blueprint-chat" class="space-y-4 overflow-y-auto pr-2 scroll-hide" style="max-height: calc(100vh - 360px); min-height: 320px;"></div>
+              <!-- Inline chat input at the bottom of the chat column -->
+              <div class="mt-4 writing-surface rounded-[18px] border" style="background: var(--surface); border-color: var(--rule);">
+                <div class="px-4 pt-3 pb-1.5">
+                  <input id="blueprint-chat-input"
+                         onkeydown="if(event.key==='Enter'){event.preventDefault();handleBlueprintChatSubmit();}"
+                         class="w-full text-[14.5px] outline-none bg-transparent placeholder:text-[var(--ink-muted)]"
+                         placeholder="Swap material, change edge profile, ask about lead times…" />
                 </div>
-                <div style="background: var(--term-bg);">
-                  <div id="blueprint-stream" class="mono text-[12.5px] leading-[1.7] px-4 py-3 min-h-[180px] max-h-[260px] overflow-y-auto scroll-hide" style="color: var(--term-ink);"></div>
+                <div class="px-2 pb-2 pt-0 flex items-center justify-end">
+                  <button onclick="handleBlueprintChatSubmit()" class="pressable btn-dark w-8 h-8 rounded-full flex items-center justify-center" title="Send">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+                  </button>
                 </div>
               </div>
             </div>
 
-            <!-- Right: material picker + quote preview + visualizer -->
+            <!-- RIGHT: customer-facing PDF proposal (skeleton until slab picked) -->
             <div>
-              <div class="text-[12px] font-semibold mb-2.5" style="color: var(--ink-muted); letter-spacing: 0.4px;">PICK A SLAB</div>
-              <div id="blueprint-material-picker" class="grid grid-cols-2 md:grid-cols-3 gap-2 mb-5"></div>
-
-              <div class="text-[12px] font-semibold mb-2.5" style="color: var(--ink-muted); letter-spacing: 0.4px;">KITCHEN PREVIEW</div>
-              <div id="blueprint-visualizer" class="rounded-[14px] border p-4 mb-5" style="border-color: var(--rule); background: var(--surface);"></div>
-
-              <div class="text-[12px] font-semibold mb-2.5" style="color: var(--ink-muted); letter-spacing: 0.4px;">PROPOSAL</div>
-              <div id="blueprint-quote" class="rounded-[14px] border overflow-hidden" style="border-color: var(--rule); background: var(--surface);"></div>
+              <div class="text-[12px] font-semibold mb-3" style="color: var(--ink-muted); letter-spacing: 0.4px;">CUSTOMER PROPOSAL · LIVE PREVIEW</div>
+              <div id="blueprint-quote" class="rounded-[14px] border overflow-hidden" style="border-color: var(--rule); background: #fff; color: #1A1714;"></div>
             </div>
           </div>
 
@@ -2223,6 +2233,7 @@
   }
 
   function openHubspotSheet() {
+    if (typeof endTour === 'function') endTour();
     const newLeads = LEADS.filter(l => l.match === 'new');
     const tbody = document.getElementById('hubspot-list');
     tbody.innerHTML = newLeads.map(l => `
@@ -2238,7 +2249,7 @@
       : `${n} warm, no-pressure outreach ${n === 1 ? 'email' : 'emails'} will be drafted — referencing the specific town, project scope, and offering a free in-home estimate.`;
     document.getElementById('hubspot-summary').textContent = summary;
     const btn = document.getElementById('hubspot-confirm-btn');
-    btn.textContent = n === 0 ? 'Close' : `Draft ${n} outreach emails`;
+    btn.textContent = n === 0 ? 'Close' : 'Send to Pipedrive';
     btn.onclick = n === 0 ? closeHubspotSheet : confirmHubspotSend;
     document.getElementById('hubspot-modal').classList.remove('hidden');
   }
@@ -3662,69 +3673,222 @@
     const file = document.getElementById('blueprint-file');
     if (file) file.value = '';
     blueprintParse = null;
+    blueprintChat = [];
+    blueprintSlabPicked = false;
   }
   function handleBlueprintDrop(e) {
     const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
     if (f) handleBlueprintFile(f);
   }
+  // Chat-style conversation state for the blueprint flow.
+  // Messages: {who:'rep'|'ai', text, status?:'pending'|'done', widget?:'slabPicker'|'summary'}
+  let blueprintChat = [];
+  let blueprintSlabPicked = false;
+
   function handleBlueprintFile(file) {
     const fname = (file && file.name) || 'kitchen-plan.pdf';
     document.getElementById('blueprint-drop').classList.add('hidden');
     document.getElementById('blueprint-result').classList.remove('hidden');
-    document.getElementById('blueprint-filename').textContent = fname;
 
-    // Stream the parse animation
-    const stream = document.getElementById('blueprint-stream');
-    const dot = document.getElementById('bp-term-dot');
-    const status = document.getElementById('bp-term-status');
-    stream.innerHTML = '';
-    dot.classList.add('pulse-green');
-    status.textContent = 'parsing';
-    BLUEPRINT_STREAM.forEach(line => {
-      setTimeout(() => {
-        const div = document.createElement('div');
-        div.className = 'terminal-line';
-        if (line.blank) { div.innerHTML = '&nbsp;'; }
-        else {
-          const color = line.color === 'green' ? 'var(--term-green)'
-                      : line.color === 'amber' ? 'var(--term-amber)'
-                      : line.color === 'muted' ? 'var(--term-muted)'
-                      : 'var(--term-ink)';
-          div.innerHTML = `<span style="color: ${color}; white-space: pre;">${line.s}</span>`;
-        }
-        stream.appendChild(div);
-        stream.scrollTop = stream.scrollHeight;
-      }, line.t);
-    });
-    setTimeout(() => {
-      dot.classList.remove('pulse-green');
-      status.innerHTML = '<span style="color: var(--green);">complete</span>';
-      blueprintParse = { perimeter: 26, island: 38, backsplash: 32, edgeLF: 28, sinks: 1, cooktops: 1 };
-      renderBlueprintMaterials();
-      renderBlueprintVisualizer();
-      renderBlueprintQuote();
-    }, BLUEPRINT_STREAM[BLUEPRINT_STREAM.length - 1].t + 250);
+    // Reset state for this run
+    blueprintChat = [];
+    blueprintSlabPicked = false;
+    blueprintParse = null;
+    renderBlueprintProposalPlaceholder('Drop a blueprint and pick a slab to populate the customer-facing proposal.');
+
+    // Seed the conversation with the user "uploading" the blueprint
+    pushBlueprintChat({ who: 'rep', text: `Quote a kitchen from this blueprint — <span class="mono" style="background: var(--hover); padding: 1px 6px; border-radius: 6px; font-size: 12.5px;">${fname}</span>` });
+    pushBlueprintChat({ who: 'ai', text: 'Reading the blueprint…', status: 'pending' });
+    renderBlueprintChat();
+
+    // Stream parse milestones as AI chat messages (replaces the old terminal)
+    const parseSteps = [
+      { delay: 700,  apply: () => {
+        markBlueprintPriorDone();
+        pushBlueprintChat({ who: 'ai', text: 'Detected room: <span class="em">kitchen</span>', status: 'pending' });
+      }},
+      { delay: 1500, apply: () => {
+        markBlueprintPriorDone();
+        pushBlueprintChat({ who: 'ai', text: 'Measuring perimeter runs… <span class="em">28 LF</span>', status: 'pending' });
+      }},
+      { delay: 2300, apply: () => {
+        markBlueprintPriorDone();
+        pushBlueprintChat({ who: 'ai', text: 'Measuring island… <span class="em">38 sq ft</span>', status: 'pending' });
+      }},
+      { delay: 3100, apply: () => {
+        markBlueprintPriorDone();
+        pushBlueprintChat({ who: 'ai', text: 'Identifying backsplash area… <span class="em">32 sq ft</span> full-height', status: 'pending' });
+      }},
+      { delay: 3900, apply: () => {
+        markBlueprintPriorDone();
+        pushBlueprintChat({ who: 'ai', text: 'Detecting cutouts… <span class="em">1 undermount sink</span> · <span class="em">1 cooktop</span>', status: 'pending' });
+      }},
+      { delay: 4700, apply: () => {
+        markBlueprintPriorDone();
+        blueprintParse = { perimeter: 26, island: 38, backsplash: 32, edgeLF: 28, sinks: 1, cooktops: 1 };
+        pushBlueprintChat({ who: 'ai', text: 'Done. Pick a slab from your inventory to price the kitchen:' });
+        pushBlueprintChat({ who: 'ai', widget: 'slabPicker' });
+      }},
+    ];
+    parseSteps.forEach(step => setTimeout(() => { step.apply(); renderBlueprintChat(); }, step.delay));
+  }
+
+  function pushBlueprintChat(msg) {
+    blueprintChat.push(msg);
+  }
+
+  function markBlueprintPriorDone() {
+    blueprintChat.forEach(m => { if (m.status === 'pending') m.status = 'done'; });
+  }
+
+  function renderBlueprintChat() {
+    const wrap = document.getElementById('blueprint-chat');
+    if (!wrap) return;
+    const statusIcon = s => {
+      if (s === 'pending') return '<span class="inline-block w-3.5 h-3.5 mr-2 align-[-2px] border-[1.5px] rounded-full spin" style="border-color: var(--rule); border-top-color: var(--green);"></span>';
+      if (s === 'done')    return '<span class="inline-block mr-2" style="color: var(--green); font-weight: 600;">✓</span>';
+      return '';
+    };
+    wrap.innerHTML = blueprintChat.map(m => {
+      if (m.who === 'rep') {
+        return `
+          <div class="flex justify-end">
+            <div class="max-w-[80%] rounded-[16px] px-4 py-2.5 text-[14px] leading-[1.5]" style="background: var(--user-bubble); color: var(--ink);">
+              ${m.text}
+            </div>
+          </div>`;
+      }
+      if (m.widget === 'slabPicker') {
+        return `
+          <div class="rounded-[14px] border p-3" style="border-color: var(--rule); background: var(--surface);">
+            <div class="flex items-center justify-between mb-2.5 px-1">
+              <div class="text-[11.5px] font-semibold" style="color: var(--ink-muted); letter-spacing: 0.4px;">PICK SLAB FROM INVENTORY</div>
+              <div class="text-[11px]" style="color: var(--ink-muted);">Live from StoneApp</div>
+            </div>
+            <div id="blueprint-material-picker" class="grid grid-cols-2 gap-2"></div>
+          </div>`;
+      }
+      if (m.widget === 'visualizer') {
+        return `
+          <div class="rounded-[14px] border p-3" style="border-color: var(--rule); background: var(--surface);">
+            <div class="text-[11.5px] font-semibold mb-2 px-1" style="color: var(--ink-muted); letter-spacing: 0.4px;">KITCHEN PREVIEW · ${blueprintCurrentMaterial}</div>
+            ${renderMiniVisualizer(blueprintCurrentMaterial)}
+          </div>`;
+      }
+      return `
+        <div class="text-[14px] leading-[1.55]" style="color: var(--ink);">
+          ${statusIcon(m.status)}${m.text}
+        </div>`;
+    }).join('');
+    // Mount the slab picker tiles into the widget div
+    if (document.getElementById('blueprint-material-picker')) renderBlueprintMaterials();
+    wrap.scrollTop = wrap.scrollHeight;
+
+    // If the slab picker is on screen and the user hasn't picked yet,
+    // float the same "Try it" guided-tour tooltip on the first tile.
+    if (!blueprintSlabPicked) {
+      const hasPicker = blueprintChat.some(m => m.widget === 'slabPicker');
+      if (hasPicker && typeof showTooltip === 'function') {
+        setTimeout(() => {
+          const firstTile = document.querySelector('#blueprint-material-picker button');
+          if (firstTile) showTooltip(firstTile, 'Try it');
+        }, 350);
+      }
+    }
+  }
+
+  // Skeleton/placeholder for the right-hand proposal column before a slab is chosen.
+  function renderBlueprintProposalPlaceholder(message) {
+    const wrap = document.getElementById('blueprint-quote');
+    if (!wrap) return;
+    wrap.innerHTML = `
+      <div class="px-5 pt-5 pb-3 flex items-start justify-between gap-2" style="border-bottom: 1.5px solid #1A1714;">
+        <div class="min-w-0">
+          <div class="serif text-[16px] font-medium" style="color: var(--green-deep); line-height: 1;">Divine Stoneworks</div>
+          <div class="text-[10px] mt-1" style="color: #787065;">Whitinsville, MA · (508) 861-3220 · divinestoneworks.com</div>
+        </div>
+        <div class="text-right shrink-0">
+          <div class="serif text-[20px]" style="letter-spacing: 2px; line-height: 1;">QUOTE</div>
+          <div class="mono text-[10px] mt-1" style="color: #787065;">awaiting selection</div>
+        </div>
+      </div>
+      <div class="px-5 py-16 text-center text-[13px]" style="color: #787065;">${message || 'Pick a slab to populate the customer-facing proposal.'}</div>`;
   }
 
   function renderBlueprintMaterials() {
     const wrap = document.getElementById('blueprint-material-picker');
     if (!wrap) return;
-    wrap.innerHTML = Object.entries(MATERIALS).map(([name, m]) => {
+    const tiles = Object.entries(MATERIALS).map(([name, m]) => {
       const active = name === blueprintCurrentMaterial;
+      const inv = MATERIAL_INVENTORY[name] || { slabs: 0, bundle: '' };
       return `
         <button onclick="pickBlueprintMaterial('${name}')" class="pressable rounded-[12px] border p-2 text-left transition-shadow"
                 style="border-color: ${active ? 'var(--ink)' : 'var(--rule)'}; background: var(--surface); box-shadow: ${active ? '0 0 0 2px rgba(26,23,20,0.08)' : 'none'};">
           <div class="rounded-[8px] h-16 mb-2" style="background: ${m.swatch}; background-image: linear-gradient(120deg, ${m.swatch} 0%, ${m.vein} 40%, ${m.swatch} 60%, ${m.vein} 85%, ${m.swatch} 100%); background-size: 200% 200%;"></div>
           <div class="text-[12.5px] font-medium leading-tight" style="color: var(--ink);">${name}</div>
+          <div class="text-[10.5px] mt-0.5 mono" style="color: var(--ink-muted);">${inv.slabs} ${inv.slabs === 1 ? 'slab' : 'slabs'} · ${inv.bundle}</div>
         </button>`;
     }).join('');
+    // "Add new Stone" tile — same size, dashed border, plus icon centered.
+    const addTile = `
+      <button onclick="showToast('Add new stone — coming soon')" class="pressable rounded-[12px] p-2 flex flex-col items-center justify-center text-center transition-shadow" style="border: 1.5px dashed var(--rule); background: transparent; min-height: 96px;">
+        <div class="w-9 h-9 rounded-full flex items-center justify-center mb-1" style="background: var(--hover); color: var(--ink-2);">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </div>
+        <div class="text-[12.5px] font-medium leading-tight" style="color: var(--ink-2);">Add new Stone</div>
+      </button>`;
+    wrap.innerHTML = tiles + addTile;
   }
 
+  // Simulated slab-inventory pulled from StoneApp — keyed by material.
+  const MATERIAL_INVENTORY = {
+    'White Granite':       { slabs: 3, bundle: 'Bundle WG-219' },
+    'Carrara Marble':      { slabs: 6, bundle: 'Bundle CM-104' },
+    'Calacatta Quartz':    { slabs: 2, bundle: 'Bundle CQ-318 (Cambria, 2-day lead)' },
+    'Cambria Brittanicca': { slabs: 4, bundle: 'Bundle CB-072 (Cambria, 5-day lead)' },
+    'Soapstone':           { slabs: 1, bundle: 'Vermont jumbo · 1 reserved' },
+  };
+
   function pickBlueprintMaterial(name) {
+    if (typeof endTour === 'function') endTour();
+    const previous = blueprintCurrentMaterial;
     blueprintCurrentMaterial = name;
     renderBlueprintMaterials();
-    renderBlueprintVisualizer();
     renderBlueprintQuote();
+    // First pick: append confirmation + summary; subsequent picks: append swap message.
+    if (!blueprintSlabPicked) {
+      blueprintSlabPicked = true;
+      const inv = MATERIAL_INVENTORY[name] || {};
+      pushBlueprintChat({ who: 'rep', text: `Use <span class="em">${name}</span>` });
+      pushBlueprintChat({ who: 'ai', text: `Reserving <span class="em">${inv.bundle || name}</span>… pricing 7 lines at designer tier.`, status: 'pending' });
+      setTimeout(() => {
+        markBlueprintPriorDone();
+        const sub = blueprintLines().reduce((s, l) => s + l.qty * l.unit, 0);
+        pushBlueprintChat({ who: 'ai', text: `Subtotal <span class="em">${usd(sub)}</span> · MA tax + designer tier applied · proposal ready on the right →` });
+        pushBlueprintChat({ who: 'ai', widget: 'visualizer' });
+        renderBlueprintChat();
+      }, 900);
+    } else if (previous !== name) {
+      pushBlueprintChat({ who: 'rep', text: `Swap to <span class="em">${name}</span>` });
+      const sub = blueprintLines().reduce((s, l) => s + l.qty * l.unit, 0);
+      pushBlueprintChat({ who: 'ai', text: `Repriced in <span class="em">${name}</span> · new subtotal <span class="em">${usd(sub)}</span>.` });
+    }
+    renderBlueprintChat();
+  }
+
+  // Chat input on the blueprint view — generic edit acknowledgement for the demo.
+  function handleBlueprintChatSubmit() {
+    const input = document.getElementById('blueprint-chat-input');
+    if (!input) return;
+    const msg = input.value.trim();
+    if (!msg) return;
+    input.value = '';
+    pushBlueprintChat({ who: 'rep', text: msg });
+    renderBlueprintChat();
+    setTimeout(() => {
+      pushBlueprintChat({ who: 'ai', text: 'Got it — applied. Proposal updated.' });
+      renderBlueprintChat();
+    }, 600);
   }
 
   function renderBlueprintVisualizer() {
@@ -3794,34 +3958,103 @@
     if (!wrap || !blueprintParse) return;
     const lines = blueprintLines();
     const sub = lines.reduce((s, l) => s + l.qty * l.unit, 0);
+    const TAX = 0.0625;
+    const tax = sub * TAX;
+    const total = sub + tax;
+    const seed = blueprintCustomer || {};
+    const customer = seed.customerName || 'Customer name pending';
+    const jobAddr = seed.jobAddr || 'Job site pending';
+    const quoteId = 'Q-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-001';
+    const url = document.getElementById('blueprint-share-url');
+    if (url) url.textContent = `divinestoneworks.com/q/${quoteId}`;
+
     wrap.innerHTML = `
-      <table class="w-full text-[13.5px]">
+      <!-- Letterhead -->
+      <div class="px-5 pt-5 pb-3 flex items-start justify-between gap-2" style="border-bottom: 1.5px solid #1A1714;">
+        <div class="min-w-0">
+          <div class="serif text-[16px] font-medium" style="color: var(--green-deep); line-height: 1;">Divine Stoneworks</div>
+          <div class="text-[10px] mt-1" style="color: #787065;">Whitinsville, MA · (508) 861-3220 · divinestoneworks.com</div>
+        </div>
+        <div class="text-right shrink-0">
+          <div class="serif text-[20px]" style="letter-spacing: 2px; line-height: 1;">QUOTE</div>
+          <div class="mono text-[10px] mt-1" style="color: #403A32;">${quoteId}</div>
+        </div>
+      </div>
+
+      <!-- Bill-to / Job site -->
+      <div class="px-5 pt-4 grid grid-cols-2 gap-5 text-[12px]">
+        <div class="min-w-0">
+          <div class="text-[9px] font-semibold" style="color: #787065; letter-spacing: 0.6px;">BILL TO</div>
+          <div class="font-semibold mt-1">${customer}</div>
+          <div class="mono text-[10px] mt-0.5" style="color: #787065;">Designer tier · Net 30</div>
+        </div>
+        <div class="min-w-0">
+          <div class="text-[9px] font-semibold" style="color: #787065; letter-spacing: 0.6px;">JOB SITE</div>
+          <div class="mt-1">${jobAddr}</div>
+          <div class="mono text-[10px] mt-0.5" style="color: #787065;">Kitchen · ${blueprintCurrentMaterial}</div>
+        </div>
+      </div>
+
+      <!-- Embedded kitchen visualizer (the share-link's headline visual) -->
+      <div class="px-5 pt-4">
+        <div class="text-[9px] font-semibold mb-1.5" style="color: #787065; letter-spacing: 0.6px;">KITCHEN PREVIEW · ${blueprintCurrentMaterial}</div>
+        <div class="rounded-[10px] overflow-hidden relative" style="border: 1px solid #EDE8D7; background: #FAF8F0;">
+          ${renderMiniVisualizer(blueprintCurrentMaterial)}
+          <button onclick="showToast('3D Preview — coming soon')" class="pressable absolute top-2 right-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium" style="background: rgba(255,255,255,0.92); backdrop-filter: blur(4px); border: 1px solid #EDE8D7; color: #403A32;">
+            <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+            <span>Open in 3D</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Line items -->
+      <table class="w-full mt-4 text-[12px]">
         <thead>
-          <tr class="border-b" style="border-color: var(--rule); color: var(--ink-muted); font-size: 11.5px; font-weight: 500;">
-            <th class="text-left px-4 py-2.5">Line</th>
-            <th class="text-right px-3 py-2.5">Qty</th>
-            <th class="text-right px-3 py-2.5">Unit</th>
-            <th class="text-right px-4 py-2.5">Ext</th>
+          <tr style="border-bottom: 1px solid #1A1714;">
+            <th class="text-left px-5 pb-1.5 text-[9px] font-semibold uppercase" style="letter-spacing: 0.6px;">Item</th>
+            <th class="text-right px-3 pb-1.5 text-[9px] font-semibold uppercase whitespace-nowrap" style="letter-spacing: 0.6px;">Qty</th>
+            <th class="text-right px-3 pb-1.5 text-[9px] font-semibold uppercase whitespace-nowrap" style="letter-spacing: 0.6px;">Unit</th>
+            <th class="text-right px-5 pb-1.5 text-[9px] font-semibold uppercase whitespace-nowrap" style="letter-spacing: 0.6px;">Amount</th>
           </tr>
         </thead>
         <tbody>${lines.map(l => `
-          <tr class="border-t" style="border-color: var(--rule);">
-            <td class="px-4 py-2.5">
+          <tr style="border-bottom: 1px solid #EDE8D7;">
+            <td class="px-5 py-2">
               <div>${l.desc}</div>
-              <div class="mono text-[10.5px] mt-0.5" style="color: var(--ink-muted);">${l.sku} · ${l.sourceLabel}</div>
+              <div class="mono text-[10px] mt-0.5" style="color: #787065;">${l.sku} · ${l.sourceLabel}</div>
             </td>
-            <td class="px-3 py-2.5 text-right mono">${l.qty} <span style="color: var(--ink-muted);">${l.uom.toLowerCase()}</span></td>
-            <td class="px-3 py-2.5 text-right mono">${usd(l.unit)}</td>
-            <td class="px-4 py-2.5 text-right mono">${usd(l.qty * l.unit)}</td>
+            <td class="px-3 py-2 text-right mono whitespace-nowrap">${l.qty} <span style="color: #787065;">${l.uom.toLowerCase()}</span></td>
+            <td class="px-3 py-2 text-right mono whitespace-nowrap">${usd(l.unit)}</td>
+            <td class="px-5 py-2 text-right mono whitespace-nowrap">${usd(l.qty * l.unit)}</td>
           </tr>`).join('')}
         </tbody>
-        <tfoot>
-          <tr class="border-t" style="border-color: var(--rule);">
-            <td class="px-4 py-3 text-[12.5px]" colspan="3" style="color: var(--ink-muted);">Subtotal · designer tier applied</td>
-            <td class="px-4 py-3 text-right mono font-semibold">${usd(sub)}</td>
-          </tr>
-        </tfoot>
-      </table>`;
+      </table>
+
+      <!-- Totals -->
+      <div class="px-5 pb-5 pt-3 flex justify-end">
+        <div class="w-[220px] text-[12px] space-y-1">
+          <div class="flex justify-between"><span style="color: #787065;">Subtotal</span><span class="mono">${usd(sub)}</span></div>
+          <div class="flex justify-between"><span style="color: #787065;">Designer tier</span><span class="mono" style="color: var(--green);">applied</span></div>
+          <div class="flex justify-between"><span style="color: #787065;">MA tax 6.25%</span><span class="mono">${usd(tax)}</span></div>
+          <div class="flex justify-between pt-1.5 font-semibold text-[13px]" style="border-top: 1px solid #1A1714;">
+            <span>Total</span><span class="mono">${usd(total)}</span>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  // Copies the customer-facing share URL for this blueprint quote to the clipboard.
+  function copyBlueprintQuoteLink() {
+    const el = document.getElementById('blueprint-share-url');
+    const url = el ? `https://${el.textContent}` : 'https://divinestoneworks.com/q/';
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(url).then(
+        () => showToast('Quote link copied — share with anyone'),
+        () => showToast('Copy failed — try again')
+      );
+    } else {
+      showToast('Clipboard unavailable in this browser');
+    }
   }
 
   function saveBlueprintAsQuote() {
